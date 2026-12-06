@@ -43,6 +43,7 @@ namespace SpotGo.Services.Handlers
                 return MessageHandlerResult.Succeeded;
             }
 
+            // GPS is the source of truth — apply even if a planner already closed the order.
             var order = await _dbContext.TransportOrders
                 .Include(x => x.Locations)
                 .FirstOrDefaultAsync(
@@ -60,12 +61,6 @@ namespace SpotGo.Services.Handlers
                 return MessageHandlerResult.Succeeded;
             }
 
-            if (IsTerminal(order.Status))
-            {
-                _logger.LogInformation("Skipping activity: {Reason}", ActivitySkipReasons.TerminalStatus);
-                return MessageHandlerResult.Succeeded;
-            }
-
             var next = ResolveStatus(order, kind, message.LocationId.Value);
             if (next is null || order.Status == next.Id)
             {
@@ -75,7 +70,7 @@ namespace SpotGo.Services.Handlers
 
             order.SetStatus(next);
             order.Touch();
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _dbContext.SaveChangesAsync();
 
             return MessageHandlerResult.Succeeded;
         }
