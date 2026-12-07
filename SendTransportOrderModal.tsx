@@ -48,6 +48,22 @@ export default function SendTransportOrderModal({
         setVehiclePlate(order?.vehiclePlate ?? '');
     }, [open, order]);
 
+    const handleConfirm = async () => {
+        try {
+            await fetch(`v1/transport-orders/${order.orderId}/send`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    vehiclePlate,
+                    version: order.version
+                })
+            });
+            onClose();
+        } catch {
+            onClose();
+        }
+    };
+
     return (
         <Dialog
             open={open}
@@ -77,7 +93,7 @@ export default function SendTransportOrderModal({
                 <Button variant="outlined" onClick={onClose}>
                     {t('common.cancel')}
                 </Button>
-                <Button variant="contained">
+                <Button variant="contained" onClick={handleConfirm}>
                     {t('planning.orders.integration.confirmAndSend')}
                 </Button>
             </DialogActions>

@@ -61,7 +61,7 @@ namespace SpotGo.Services.DataAccess.Entities.TransportOrders
 
         public void Touch()
         {
-            UpdatedAt = DateTimeOffset.UtcNow;
+            UpdatedAt = DateTimeOffset.Now;
         }
 
         public void SetOrderNumber(string orderNumber)
@@ -73,13 +73,14 @@ namespace SpotGo.Services.DataAccess.Entities.TransportOrders
         {
             ArgumentNullException.ThrowIfNull(status);
 
+            // TODO: validate allowed transitions
             if (Status == status.Id)
             {
                 return;
             }
 
             Status = status.Id;
-            StateChangedAt = DateTimeOffset.UtcNow;
+            StateChangedAt = DateTimeOffset.Now;
         }
 
         public void SetVehiclePlate(string plate)
